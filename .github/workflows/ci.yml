@@ -31,7 +31,7 @@ jobs:
       - name: Report result to server
         if: always()
         env:
-          SERVER_URL: http://111.119.217.84:8000
+          SERVER_URL: http://111.119.217.84:8001
         run: |
           if [ "${{ job.status }}" = "success" ]; then
             RESULT=success
@@ -42,7 +42,7 @@ jobs:
           curl -X POST $SERVER_URL/ci/result \
             -H "Content-Type: application/json" \
             -d "{
-              \"workflow_name\": \"PyTorch DownStream1 CI\",
+              \"check_name\": \"PyTorch DownStream1 CI\",
               \"upstream_repo\": \"${{ github.event.client_payload.upstream_repo }}\",
               \"device": \"Device1\",
               \"commit_sha\": \"${{ github.event.client_payload.commit_sha }}\",
