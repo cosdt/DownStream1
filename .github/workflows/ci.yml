@@ -1,0 +1,50 @@
+name: PyTorch Downstream1 CI
+
+on:
+  repository_dispatch:
+    types: [pytorch-pr-trigger]
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run CI
+        run: |
+          echo "Running downstream 1 workflow ..."
+          sleep 10
+          echo "Done"
+
+      - name: Report result to server
+        if: always()
+        env:
+          SERVER_URL: http://111.119.217.84:8001
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            RESULT=success
+          else
+            RESULT=failure
+          fi
+
+          curl -X POST $SERVER_URL/ci/result \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"a_name\": \"PyTorch DownStream1 CI\",
+              \"a_repo\": \"${{ github.event.client_payload.a_repo }}\",
+              \"a_sha\": \"${{ github.event.client_payload.a_sha }}\",
+              \"conclusion\": \"$RESULT\",
+              \"url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }"
